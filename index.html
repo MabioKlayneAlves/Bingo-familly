@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BINGO FAMILY – Natal e Ano Novo</title>
+<style>
+:root{--gold:#ffc933;--champ:#ffe7a8;--cream:#fff8e8;--red:#d7102f;--wine:#7d0a20;--green:#14994f}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Trebuchet MS","Segoe UI",sans-serif;color:var(--cream);min-height:100vh;display:flex;flex-direction:column;gap:1vh;padding:0 1vw 1vh;
+  background:radial-gradient(circle at 15% 10%,#ffb02e88,transparent 35%),radial-gradient(circle at 90% 85%,#ff3d8188,transparent 40%),linear-gradient(135deg,#e8163a,#c20d33 50%,#e8321f);background-attachment:fixed}
+
+/* Decorations */
+#lights{display:flex;justify-content:space-between;height:2.2vh;min-height:14px;border-top:2px solid var(--green)}
+#lights i{width:1.3vh;min-width:9px;height:2vh;min-height:13px;border-radius:40% 40% 50% 50%;background:var(--c);box-shadow:0 0 12px 4px var(--c);animation:blink 2.4s var(--d) infinite}
+@keyframes blink{50%{opacity:.4}}
+#sparks{position:fixed;inset:0;pointer-events:none;z-index:-1;overflow:hidden}
+#sparks i{position:absolute;bottom:-20px;width:16px;height:16px;background:var(--champ);clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);animation:rise var(--t) var(--d) linear infinite}
+#sparks i:nth-child(3n){background:#6ff0b0;width:8px;border-radius:2px;clip-path:none}
+#sparks i:nth-child(4n){background:#7fd4ff;height:8px;clip-path:none}
+@keyframes rise{to{transform:translateY(-110vh) rotate(540deg)}}
+
+header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.4em 1em}
+h1{font:700 clamp(1.6rem,5.2vh,3.8rem) Georgia,serif;color:var(--gold);text-shadow:0 3px 0 var(--wine),0 0 28px #ffe7a8aa}
+header p{font:italic clamp(.9rem,1.2vw,1.6rem) Georgia,serif;color:var(--champ)}
+nav{display:flex;flex-wrap:wrap;gap:.5vw;align-items:center;font-weight:700}
+button,select{font:700 clamp(.8rem,.85vw,1.1rem) "Trebuchet MS",sans-serif;min-height:44px;padding:0 .9em;border-radius:22px;border:2px solid var(--gold);background:linear-gradient(#fffdf5,var(--champ));color:var(--wine);cursor:pointer;box-shadow:0 3px 0 #a86b00}
+button:disabled{cursor:default;opacity:.55}
+:focus-visible{outline:4px solid #6fe3ff;outline-offset:2px}
+h2{font:700 clamp(1.1rem,2.8vh,2.2rem) Georgia,serif;color:var(--wine);text-align:center}
+h2::before,h2::after{content:" ✦ ";color:#e09a00}
+
+main{display:grid;gap:1vw}
+body.noboard #board,body.noboard #boardBox h2{display:none}
+section{border:4px solid var(--gold);border-radius:22px;padding:1vh .8vw;box-shadow:0 0 22px #ffc93388,0 8px 20px #0004}
+#boardBox,#historyBox{background:linear-gradient(160deg,#fffdf6,var(--cream) 60%,var(--champ));color:var(--wine)}
+#stage{position:relative;display:flex;justify-content:center;gap:2vw;background:radial-gradient(circle at 60% 50%,#ffb52e99,transparent 60%),linear-gradient(160deg,#a80d2c,var(--wine))}
+/* Hanging ornaments */
+#stage::before,#stage::after{content:"";position:absolute;top:0;width:4vh;height:10vh;pointer-events:none;
+  background:radial-gradient(circle 1.8vh at 50% 7.5vh,#fff 0 12%,var(--c) 40% 96%,transparent),linear-gradient(var(--champ),var(--champ)) 50% 0/2px 6vh no-repeat}
+#stage::before{left:.6vw;--c:var(--gold)}#stage::after{right:.6vw;--c:var(--green)}
+
+/* Glass tube */
+#tube{position:relative;width:clamp(70px,12vh,160px);min-height:300px;flex:none}
+.glass{position:absolute;inset:20px 8%;border-inline:3px solid #fffc;background:linear-gradient(90deg,#fff7,#fff1 18%,#fff0 75%,#fff6 88%,#fff2);box-shadow:inset 0 0 28px #fff6,0 0 30px #ffc93366}
+.cap{position:absolute;left:0;right:0;height:28px;border-radius:50%/40%;z-index:1;background:linear-gradient(90deg,#a87400,#fff6c0 30%,#eeb422 60%,#946200);box-shadow:0 6px 12px #0006}
+.top{top:0}.bottom{bottom:0}
+#spotlight{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1vh;text-align:center}
+#spotlight h2{color:var(--champ)}
+#status{font-size:clamp(1rem,2.2vh,1.7rem);font-weight:700}
+.total strong{display:block;font-size:clamp(2.2rem,6vh,5rem);line-height:1;color:var(--gold)}
+
+/* 3D ball */
+.ball{--c:#e0a100;container-type:inline-size;position:relative;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;flex:none;
+  background:radial-gradient(circle at 32% 25%,#fff 0 4%,transparent 24%),radial-gradient(circle at 40% 35%,var(--c) 45%,#0008 110%),var(--c);box-shadow:0 .6vh 1.2vh #0006}
+.ball span{width:70%;aspect-ratio:1;border-radius:50%;background:#fff;color:#111;display:grid;place-items:center;font:900 46cqw Arial,sans-serif;letter-spacing:-.04em}
+#spot{width:min(55vw,300px);box-shadow:0 0 60px 14px #ffd25acc,0 20px 40px #0008}
+#fly{position:fixed;left:0;top:0;z-index:5;pointer-events:none;will-change:transform}
+.confetti{position:fixed;width:11px;height:18px;z-index:4;pointer-events:none}
+
+#board{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;margin-top:1vh}
+#board button{aspect-ratio:1;min-height:0;padding:0;border-radius:50%;font-size:clamp(.9rem,2.4vh,1.7rem);color:#fff;text-shadow:0 1px 3px #000a;border:2px solid #fff;box-shadow:0 2px 4px #0005;
+  background:radial-gradient(circle at 35% 28%,#fff9,transparent 32%),var(--c)}
+#board button.drawn{opacity:1;background:#4d0615;color:var(--gold);border:4px double var(--gold)}
+#board button.last{background:var(--gold);color:#3a0010;text-shadow:none;border:3px solid var(--red);box-shadow:0 0 16px 6px #ffb000}
+
+/* History: the star of the screen. One fixed slot per ball, so nothing moves */
+#history{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:1vh}
+#history>*{width:100%;aspect-ratio:1}
+#history .ball span{width:80%;font-size:54cqw}
+.slot{border:2px dashed #c9971f77;border-radius:50%;background:#fff6}
+#history .latest{z-index:1;transform:scale(1.12);box-shadow:0 0 0 5px #fff,0 0 0 10px var(--red),0 0 30px 16px var(--gold);animation:pulse 1.4s infinite}
+#history .latest::after{content:"★";position:absolute;top:-14%;right:-10%;font-size:40cqw;color:var(--gold);text-shadow:0 0 3px var(--wine),0 0 3px var(--wine)}
+@keyframes pulse{50%{transform:scale(1.2)}}
+
+dialog{margin:auto;padding:28px;border-radius:22px;border:5px solid var(--gold);background:var(--cream);color:var(--wine);font-size:1.3rem;text-align:center}
+dialog::backdrop{background:#4d0615cc}
+dialog label{display:block;padding:10px}
+dialog p{margin:12px 0}
+dialog div{display:flex;gap:12px;justify-content:center;margin-top:12px}
+.ok{background:var(--red);color:#fff}
+
+body.low,body.off,body.low *,body.off *{animation:none!important}
+body.low #sparks,body.off #sparks{display:none}
+
+@media(max-width:900px){header{justify-content:center;text-align:center}header p{width:100%}nav{justify-content:center}}
+
+/* Projector and landscape screens: everything on one page, history gets over half */
+@media(min-width:901px) and (orientation:landscape){
+  body{height:100vh;min-height:620px}
+  main{flex:1;min-height:0;grid-template-columns:auto minmax(0,1fr)}
+  body.noboard main{grid-template-columns:minmax(0,1fr) 30vw}
+  #stage{min-height:0}
+  #tube{width:10vh;min-height:0}
+  #spotlight{display:grid;grid-template-columns:auto 13vw;grid-template-rows:1fr auto 1fr;column-gap:1.5vw;align-content:center}
+  #spot{grid-area:1/1/4/2;width:min(27vh,19vw);align-self:center}
+  #spotlight h2{grid-area:1/2;align-self:end}
+  #status{grid-area:2/2}
+  .total{grid-area:3/2;align-self:start}
+  #board{grid-template-columns:repeat(var(--cols),minmax(0,4.8vh));justify-content:center;align-content:center;gap:.6vh .35vw}
+  #boardBox{display:flex;flex-direction:column;justify-content:center}
+  #history{--s:min(9vh,calc((100vw - 90px) / var(--cols) - .5vw));grid-template-columns:repeat(var(--cols),var(--s));justify-content:center;gap:1.2vh .5vw;padding:.6vh 0 1vh}
+}
+@media(min-width:901px) and (orientation:landscape){
+  header{display:grid;grid-template-columns:auto 1fr;column-gap:1vw;row-gap:0}
+  h1{font-size:4.6vh;line-height:1.15}
+  header p{grid-area:2/1;text-align:center;font-size:1.8vh}
+  nav{grid-area:1/2/3/3;justify-content:flex-end}
+  nav button,nav select{min-height:4.4vh;font-size:clamp(.7rem,.8vw,1.1rem)}
+  main{grid-template-rows:minmax(0,1fr)}
+  section{min-height:0;padding-block:.6vh}
+  #stage{padding-inline:6vh}
+  #board{grid-template-columns:repeat(var(--cols),minmax(0,4.3vh));gap:.5vh .3vw;margin-top:.5vh}
+  #board button{font-size:2.1vh}
+  #history{gap:1vh .5vw;margin-top:.5vh}
+}
+
+/* ---------- Extra shine and motion ---------- */
+h1 span{background:linear-gradient(100deg,#ffc933 30%,#fff 45%,#ffc933 60%) 0 0/250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 3px 0 var(--wine));animation:shine 4s linear infinite}
+@keyframes shine{to{background-position:-250% 0}}
+#stage::before,#stage::after{transform-origin:top;animation:swing 3s ease-in-out infinite alternate}
+#stage::after{animation-delay:-1.5s}
+@keyframes swing{from{transform:rotate(7deg)}to{transform:rotate(-7deg)}}
+.glass{overflow:hidden}
+.glass::after{content:"";position:absolute;left:0;right:0;height:22%;top:-25%;background:linear-gradient(transparent,#fff6,transparent);animation:glint 3.5s ease-in infinite}
+@keyframes glint{to{top:110%}}
+#spot{animation:halo 2s ease-in-out infinite alternate}
+@keyframes halo{to{box-shadow:0 0 95px 30px #ffd25a,0 20px 40px #0008}}
+button{transition:transform .15s,filter .15s}
+button:not(:disabled):hover{transform:translateY(-2px) scale(1.04);filter:brightness(1.1)}
+#board button:not(:disabled):hover{transform:scale(1.25);box-shadow:0 0 14px 4px var(--gold)}
+#history .latest{animation:pop .6s,pulse 1.4s .6s infinite}
+@keyframes pop{from{transform:scale(2)}}
+h2 small{font:700 .6em "Trebuchet MS",sans-serif}
+#actions #bingo{background:linear-gradient(#ffe56b,#ffab00);border-color:#fff;font-size:clamp(.9rem,1.05vw,1.4rem);animation:call 1.6s ease-in-out infinite}
+@keyframes call{50%{box-shadow:0 0 22px 8px #ffe56b}}
+
+dialog#win{width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;border:10px double var(--gold);border-radius:0;color:#fff;overflow:hidden;background:radial-gradient(circle,#f0294a,#7d0a20 75%)}
+dialog#win[open]{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2vh}
+#win .trophy{font-size:18vh;margin:0;line-height:1;animation:bounce 1s ease-in-out infinite alternate}
+@keyframes bounce{to{transform:translateY(-3vh) rotate(8deg)}}
+#win h2{font-size:min(11vw,16vh);color:var(--gold);text-shadow:0 6px 0 #4d0615,0 0 40px #ffe56b;animation:zoom .8s cubic-bezier(.2,2,.4,1)}
+@keyframes zoom{from{transform:scale(0) rotate(-20deg)}}
+#winName{font-size:min(6vw,7vh);font-weight:700;margin:0}
+#name{font-size:1.2rem;padding:10px 16px;border-radius:22px;border:3px solid var(--gold);text-align:center;width:min(90%,440px)}
+#win form{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+#fx b{position:fixed;pointer-events:none;font-size:3.4vh;z-index:2}
+#actions #raffle{background:linear-gradient(#3fd07f,#0d7a41);color:#fff;border-color:#fff;box-shadow:0 3px 0 #07522b;font-size:clamp(.9rem,1.05vw,1.4rem)}
+
+/* Action buttons under the board */
+#actions{display:flex;gap:1vw;justify-content:center;margin-top:1vh}
+#actions button{flex:1;max-width:460px;min-height:max(40px,5.4vh);border-radius:40px;font-size:clamp(1rem,2.6vh,1.8rem)}
+#actions #raffle{flex:1.25;max-width:560px}
+/* Winner screen */
+dialog#win{overflow:auto;justify-content:safe center;gap:1.5vh;padding:2vh 2vw}
+#win .trophy{font-size:12vh}
+#win h2{font-size:min(9vw,11vh)}
+#winName{font-size:clamp(1rem,4vh,2.2rem);white-space:pre-line;text-align:center;line-height:1.5}
+#win.chosen #winName{font-size:min(5vw,7.5vh)}
+#names{flex-wrap:wrap;gap:8px;max-width:1100px;margin:0}
+#names[hidden],#other[hidden]{display:none}
+#names button{font-size:clamp(.95rem,2.8vh,1.7rem)}
+#win form{margin:0}
+@media(min-width:901px) and (orientation:landscape){
+  #boardBox{container-type:size;justify-content:flex-start;padding-inline:.4vw}
+  #boardBox h2{font-size:clamp(1rem,2.4vh,2rem);line-height:1.15}
+  #board{--s:min(calc(100cqw / var(--cols) - .25vw),calc((100cqh - max(22px,3vh) - max(40px,5.4vh) - 2vh) / 5 - .4vh));grid-template-columns:repeat(var(--cols),var(--s));gap:.4vh .22vw;margin-top:.3vh}
+  #board button{font-size:calc(var(--s) * .46)}
+  #actions{margin:auto 0 0}
+  #history{--s:min(max(8.4vh,37px),calc((100vw - 90px) / var(--cols) - .5vw))}
+  #history .latest{box-shadow:0 0 0 .3vh #fff,0 0 0 .7vh var(--red),0 0 24px 10px var(--gold);transform:scale(1.05)}
+}
+@keyframes pulse{50%{transform:scale(1.09)}}
+@media(min-width:901px) and (orientation:landscape){
+  #board{grid-template-columns:repeat(var(--cols),var(--s));gap:3px}
+  #actions button{min-height:max(40px,5vh)}
+}
+/* Cartela grande: a parte de cima ganha mais altura */
+@media(min-width:901px) and (orientation:landscape){
+  main{flex:none;height:max(63vh,390px)}
+  #historyBox{flex:1;min-height:0;overflow:auto}
+}
+</style>
+</head>
+<body>
+<div id="lights" aria-hidden="true"></div>
+<div id="sparks" aria-hidden="true"></div>
+
+<header>
+  <h1>🎄 <span>BINGO FAMILY</span> 🎆</h1>
+  <p>Feliz Natal e um próspero Ano Novo!</p>
+  <nav aria-label="Controles do jogo">
+    <button id="undo">↩ Desfazer última bola</button>
+    <button id="new">🎁 Iniciar novo jogo</button>
+    <button id="full">⛶ Tela cheia</button>
+    <button id="toggle">Ocultar cartela</button>
+    <label>Animações
+      <select id="anim">
+        <option value="full">Completas</option>
+        <option value="low">Reduzidas</option>
+        <option value="off">Desativadas</option>
+      </select>
+    </label>
+    <label><input type="checkbox" id="sound"> Som</label>
+  </nav>
+</header>
+
+<main>
+  <section id="stage">
+    <div id="tube" aria-hidden="true">
+      <i class="cap top"></i><i class="glass"></i><i class="cap bottom"></i>
+    </div>
+    <div id="spotlight">
+      <h2>Última bola sorteada</h2>
+      <div id="spot" class="ball"><span>–</span></div>
+      <p id="status" role="status">Gire o globo e clique no número, ou use “Sortear bola”.</p>
+      <p class="total">Total de bolas sorteadas <strong id="count">0</strong></p>
+    </div>
+  </section>
+
+  <section id="boardBox">
+    <h2>Números disponíveis <small>· clique na bola que saiu</small></h2>
+    <div id="board"></div>
+    <div id="actions">
+      <button id="raffle">🎲 Sortear bola</button>
+      <button id="bingo">🏆 Ganhoooouuu!!!</button>
+    </div>
+  </section>
+</main>
+
+<section id="historyBox">
+  <h2>Números sorteados <small>(na ordem do sorteio)</small></h2>
+  <div id="history"></div>
+</section>
+
+<dialog id="dialog">
+  <form method="dialog">
+    <h2>Iniciar novo jogo</h2>
+    <p>Os números sorteados serão apagados ao confirmar.</p>
+    <label><input type="radio" name="max" value="75" checked> Bingo de 75 bolas</label>
+    <label><input type="radio" name="max" value="90"> Bingo de 90 bolas</label>
+    <div>
+      <button value="cancel">Cancelar</button>
+      <button value="ok" class="ok">Confirmar</button>
+    </div>
+  </form>
+</dialog>
+<dialog id="win" aria-labelledby="winTitle">
+  <i id="fx" aria-hidden="true"></i>
+  <p class="trophy">🏆</p>
+  <h2 id="winTitle">GANHOOOOUUU!!!</h2>
+  <p id="winName" role="status"></p>
+  <div id="names"></div>
+  <form method="dialog">
+    <button type="button" id="more">🎆 Comemorar mais!</button>
+    <button type="button" id="other">👥 Outro nome</button>
+    <button>▶ Continuar o jogo</button>
+  </form>
+</dialog>
+<script>
+/* BINGO FAMILY. Numbers come from the operator's clicks (physical globe) or from the raffle button. */
+const KEY = 'bingoFamily';
+const $ = id => document.getElementById(id);
+const COLORS = ['#e8112d', '#1677ff', '#12a150', '#ff7a00', '#9b30d9', '#009fb7', '#d99a00', '#ec2a8b', '#5457e0'];
+const color = n => COLORS[Math.floor((n - 1) / 10)];
+
+let state = { max: 75, drawn: [], anim: 'full', sound: false, board: true };
+let busy = false;
+let hadSave = false;
+
+/* ---------- Persistence ---------- */
+function load() {
+  try {
+    const s = JSON.parse(localStorage.getItem(KEY));
+    if (!s || ![75, 90].includes(s.max) || !Array.isArray(s.drawn)) return;
+    s.drawn = [...new Set(s.drawn)].filter(n => Number.isInteger(n) && n >= 1 && n <= s.max);
+    state = { ...state, ...s };
+    hadSave = true;
+  } catch (e) { /* storage unavailable or corrupted: start fresh */ }
+}
+function save() {
+  try {
+    localStorage.setItem(KEY, JSON.stringify({ ...state, total: state.drawn.length }));
+  } catch (e) {
+    $('status').textContent = 'Atenção: não foi possível salvar o jogo neste navegador.';
+  }
+}
+
+/* ---------- Rendering ---------- */
+function makeBall(n) {
+  const el = document.createElement('div');
+  el.className = 'ball';
+  el.style.setProperty('--c', color(n));
+  el.innerHTML = `<span>${n}</span>`;
+  return el;
+}
+function setSpot(n) {
+  const spot = $('spot');
+  spot.style.setProperty('--c', n ? color(n) : '#e0a100');
+  spot.firstElementChild.textContent = n || '–';
+  spot.style.opacity = 1;
+}
+function buildBoard() {
+  $('board').replaceChildren(...Array.from({ length: state.max }, (_, i) => {
+    const b = document.createElement('button');
+    b.textContent = i + 1;
+    b.style.setProperty('--c', color(i + 1));
+    b.onclick = () => draw(i + 1);
+    return b;
+  }));
+}
+/* Scrolls only the history panel, never the whole page */
+function showSlot(el) {
+  if (!el) return;
+  const box = $('historyBox'), b = box.getBoundingClientRect(), r = el.getBoundingClientRect();
+  box.scrollTop += Math.max(0, r.bottom + 12 - b.bottom) + Math.min(0, r.top - 12 - b.top);
+}
+/* `pending` is the ball still travelling: it joins the history only when it lands */
+function render(pending = false) {
+  const { drawn, max } = state;
+  const shown = pending ? drawn.slice(0, -1) : drawn;
+  const last = drawn[drawn.length - 1];
+  [...$('board').children].forEach((b, i) => {
+    const used = drawn.includes(i + 1);
+    b.disabled = used || busy;
+    b.className = i + 1 === last ? 'drawn last' : used ? 'drawn' : '';
+    b.setAttribute('aria-label', `Número ${i + 1}${used ? ', já sorteado' : ''}`);
+  });
+  document.body.style.setProperty('--cols', max / 5); // 5 rows on the projector
+  $('history').replaceChildren(...Array.from({ length: max }, (_, i) => {
+    if (i >= shown.length) return Object.assign(document.createElement('div'), { className: 'slot' });
+    const el = makeBall(shown[i]);
+    if (i === shown.length - 1) el.classList.add('latest');
+    return el;
+  }));
+  $('count').textContent = shown.length;
+  $('undo').disabled = busy || !drawn.length;
+  $('new').disabled = busy;
+  $('bingo').disabled = busy;
+  $('raffle').disabled = busy || drawn.length >= max;
+  if (!pending) setSpot(last);
+  fitBoard();
+  showSlot($('history').querySelector('.latest'));
+}
+function applySettings() {
+  document.body.classList.remove('full', 'low', 'off');
+  document.body.classList.add(state.anim);
+  document.body.classList.toggle('noboard', !state.board);
+  $('toggle').textContent = state.board ? 'Ocultar cartela' : 'Mostrar cartela';
+  $('anim').value = state.anim;
+  $('sound').checked = state.sound;
+}
+
+/* Landscape screens: pick the column count that gives the biggest board balls in the free space */
+function fitBoard() {
+  const board = $('board'), box = $('boardBox');
+  board.style.cssText = '';
+  if (!state.board || !matchMedia('(min-width:901px) and (orientation:landscape)').matches) return;
+  const css = getComputedStyle(box);
+  const w = box.clientWidth - parseFloat(css.paddingLeft) - parseFloat(css.paddingRight) - 4;
+  const h = box.clientHeight - parseFloat(css.paddingTop) - parseFloat(css.paddingBottom)
+    - box.querySelector('h2').offsetHeight - $('actions').offsetHeight - 10;
+  let best = { s: 0 };
+  for (let cols = 10; cols <= 23; cols++) {
+    const rows = Math.ceil(state.max / cols);
+    const s = Math.floor(Math.min((w - (cols - 1) * 3) / cols, (h - (rows - 1) * 3) / rows));
+    if (s > best.s) best = { s, cols };
+  }
+  board.style.setProperty('--cols', best.cols);
+  board.style.setProperty('--s', best.s + 'px');
+}
+window.addEventListener('resize', fitBoard);
+
+/* ---------- Optional sound ---------- */
+let audio;
+function beep(freq, dur = 0.12) {
+  if (!state.sound) return;
+  audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+  audio.resume();
+  const o = audio.createOscillator(), g = audio.createGain();
+  o.frequency.value = freq;
+  g.gain.setValueAtTime(0.15, audio.currentTime);
+  g.gain.exponentialRampToValueAtTime(0.001, audio.currentTime + dur);
+  o.connect(g).connect(audio.destination);
+  o.start();
+  o.stop(audio.currentTime + dur);
+}
+
+/* ---------- Animation ---------- */
+const center = el => {
+  const r = el.getBoundingClientRect();
+  return { x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width, top: r.top, bottom: r.bottom };
+};
+/* Fixed pattern (no randomness): bursts of confetti around the spotlight */
+function confetti() {
+  const c = center($('spot'));
+  for (let i = 0; i < 48; i++) {
+    const p = document.createElement('i');
+    const a = i * 2.4, r = c.w * (0.55 + (i % 5) * 0.13);
+    p.className = 'confetti';
+    p.style.cssText = `left:${c.x}px;top:${c.y}px;background:${COLORS[i % 9]}`;
+    document.body.append(p);
+    p.animate([
+      { transform: 'none', opacity: 1 },
+      { transform: `translate(${Math.cos(a) * r}px,${Math.sin(a) * r}px) rotate(${i * 70}deg)`, opacity: 1, offset: 0.6 },
+      { transform: `translate(${Math.cos(a) * r}px,${Math.sin(a) * r + 120}px) rotate(${i * 120}deg)`, opacity: 0 }
+    ], { duration: 1800, easing: 'ease-out' }).onfinish = () => p.remove();
+  }
+}
+async function travel(n) {
+  const speed = state.anim === 'low' ? 0.45 : 1;
+  if (window.innerWidth <= 900 || window.innerHeight > window.innerWidth) $('stage').scrollIntoView({ behavior: 'instant' });
+  const S = center($('spot')).w;
+  const tube = center($('tube'));
+  const d = tube.w * 0.72; // ball diameter inside the tube
+  const fly = makeBall(n);
+  fly.id = 'fly';
+  fly.style.width = S + 'px';
+  document.body.append(fly);
+
+  const at = (x, y, size, rot) => `translate(${x - S / 2}px,${y - S / 2}px) scale(${size / S}) rotate(${rot}deg)`;
+  const high = tube.top + d / 2 + 24, low = tube.bottom - d / 2 - 28, h = low - high;
+  const sway = tube.w * 0.07;
+  const step = async (frames, ms, easing = 'linear') => {
+    const a = fly.animate(frames, { duration: ms * speed, easing, fill: 'forwards' });
+    await a.finished;
+  };
+  const fall = 'cubic-bezier(.5,0,1,1)', rise = 'cubic-bezier(0,0,.5,1)';
+  try {
+    $('spot').style.opacity = 0.15;
+    $('status').textContent = 'A bola está descendo pelo tubo…';
+    beep(330);
+    // 1) appears at the top, falls under gravity, bounces twice, exits
+    await step([
+      { transform: at(tube.x, high, 0, 0), offset: 0 },
+      { transform: at(tube.x, high, d, 0), offset: 0.12, easing: fall },
+      { transform: at(tube.x + sway, low, d, 380), offset: 0.46, easing: rise },
+      { transform: at(tube.x - sway, low - h * 0.24, d, 500), offset: 0.58, easing: fall },
+      { transform: at(tube.x + sway / 2, low, d, 620), offset: 0.70, easing: rise },
+      { transform: at(tube.x, low - h * 0.07, d, 670), offset: 0.77, easing: fall },
+      { transform: at(tube.x, low, d, 720), offset: 0.84, easing: fall },
+      { transform: at(tube.x, tube.bottom + d / 3, d, 720), offset: 1 }
+    ], 3200);
+    // 2) flies to the spotlight and grows
+    const c = center($('spot'));
+    await step([
+      { transform: at(tube.x, tube.bottom + d / 3, d, 720) },
+      { transform: at(c.x, c.y, S * 1.08, 1440), offset: 0.85 },
+      { transform: at(c.x, c.y, S, 1440) }
+    ], 1100, 'ease-out');
+    // 3) highlight
+    setSpot(n);
+    $('status').textContent = `Saiu o número ${n}!`;
+    beep(660, 0.3);
+    if (state.anim === 'full') confetti();
+    await step([{ transform: at(c.x, c.y, S, 1440) }, { transform: at(c.x, c.y, S, 1440) }], 2600);
+    // 4) joins the history (the spotlight keeps the number on screen)
+    const slot = $('history').children[state.drawn.length - 1];
+    showSlot(slot);
+    const from = center($('spot')), to = center(slot);
+    await step([{ transform: at(from.x, from.y, S, 0) }, { transform: at(to.x, to.y, to.w, 360) }], 900, 'ease-in-out');
+  } finally {
+    fly.remove();
+  }
+}
+
+async function draw(n) {
+  if (busy || state.drawn.includes(n)) return;
+  busy = true;
+  state.drawn.push(n);
+  save(); // saved at once: a refresh mid-animation keeps the ball
+  render(true);
+  try {
+    if (state.anim !== 'off' && document.body.animate) await travel(n);
+  } finally {
+    busy = false;
+    render();
+    $('status').textContent = `Número ${n} registrado ✔`;
+  }
+}
+
+/* ---------- Website raffle (only when the button is pressed) ---------- */
+/* Fair pick: rejection sampling avoids favouring the lower positions */
+function randomIndex(size) {
+  const box = new Uint32Array(1);
+  const limit = Math.floor(4294967296 / size) * size;
+  do crypto.getRandomValues(box); while (box[0] >= limit);
+  return box[0] % size;
+}
+$('raffle').onclick = () => {
+  const left = Array.from({ length: state.max }, (_, i) => i + 1).filter(n => !state.drawn.includes(n));
+  if (!busy && left.length) draw(left[randomIndex(left.length)]);
+};
+
+/* ---------- Controls ---------- */
+$('undo').onclick = () => {
+  if (busy || !state.drawn.length) return;
+  const n = state.drawn.pop();
+  save();
+  render();
+  $('status').textContent = `Número ${n} desfeito. Ele está disponível novamente.`;
+};
+$('new').onclick = () => {
+  const dlg = $('dialog');
+  dlg.returnValue = '';
+  dlg.querySelector(`[value="${state.max}"]`).checked = true;
+  dlg.showModal();
+};
+$('dialog').onclose = () => {
+  if ($('dialog').returnValue !== 'ok') return;
+  state.max = Number($('dialog').querySelector('[name=max]:checked').value);
+  state.drawn = [];
+  save();
+  buildBoard();
+  render();
+  $('status').textContent = 'Novo jogo! Clique no número do globo ou use “Sortear bola”.';
+};
+$('full').onclick = () => {
+  const root = document.documentElement;
+  if (document.fullscreenElement) return document.exitFullscreen();
+  if (root.requestFullscreen) root.requestFullscreen();
+  else $('status').textContent = 'Este aparelho não permite tela cheia no navegador.';
+};
+document.addEventListener('fullscreenchange', () => {
+  $('full').textContent = document.fullscreenElement ? '⛶ Sair da tela cheia' : '⛶ Tela cheia';
+});
+$('toggle').onclick = () => { state.board = !state.board; applySettings(); save(); fitBoard(); };
+$('anim').onchange = e => { state.anim = e.target.value; applySettings(); save(); };
+$('sound').onchange = e => { state.sound = e.target.checked; save(); beep(520); };
+
+/* ---------- Winner celebration (visual first; sound is optional) ---------- */
+let party;
+function particle(x, y, text, color, dx, dy, ms) {
+  const p = document.createElement('b');
+  p.textContent = text;
+  p.style.cssText = `left:${x}px;top:${y}px;color:${color}`;
+  $('fx').append(p);
+  p.animate([
+    { transform: 'scale(.3)', opacity: 1 },
+    { transform: `translate(${dx}px,${dy}px) scale(1.2) rotate(200deg)`, opacity: 1, offset: 0.7 },
+    { transform: `translate(${dx}px,${dy + 90}px) rotate(320deg)`, opacity: 0 }
+  ], { duration: ms, easing: 'ease-out' }).onfinish = () => p.remove();
+}
+function celebrate() {
+  clearInterval(party);
+  [523, 659, 784, 1047].forEach((f, i) => setTimeout(() => beep(f, 0.3), i * 180));
+  if (state.anim === 'off') return;
+  const count = state.anim === 'low' ? 14 : 34;
+  let t = 0;
+  const burst = () => {
+    const w = window.innerWidth, h = window.innerHeight;
+    const x = w * ((t * 37 + 12) % 90 + 5) / 100, y = h * ((t * 23) % 55 + 12) / 100;
+    for (let i = 0; i < count; i++) {
+      const a = i * 6.283 / count, r = Math.min(w, h) * (i % 2 ? 0.26 : 0.16);
+      particle(x, y, i % 3 ? '●' : '★', COLORS[(t + (i % 2) * 3) % 9], Math.cos(a) * r, Math.sin(a) * r, 1500);
+    }
+    particle(w * ((t * 53) % 96) / 100, h, ['🎈', '🎉', '🎁', '🥂'][t % 4], '#fff', 0, -h * 1.15, 3500);
+    if (++t >= 16) clearInterval(party);
+  };
+  burst();
+  party = setInterval(burst, 450);
+}
+const NAMES = ['Mabio', 'Beatriz', 'Bigode', 'Wellida', 'Mané Goiano', 'Dirlane', 'Marcelo', 'Marcia', 'Negona',
+  'Marcus', 'Marinalva', 'Débora', 'Alice', 'Arbinadabi', 'Marcella', 'Emanuele', 'Matheus'];
+/* name = null shows the list; a name shows that person's message */
+function showWinner(name) {
+  $('winName').textContent = name
+    ? `🎉🥳 Parabéns, ${name}! 🏆✨
+🙏 Obrigado por participar! 🤗❤️
+🥂🎆 Feliz Ano Novo! 🎇🍾`
+    : 'Quem ganhou? Toque no nome 👇';
+  $('names').hidden = Boolean(name);
+  $('other').hidden = !name;
+  $('win').classList.toggle('chosen', Boolean(name));
+  celebrate();
+}
+$('names').append(...NAMES.map(name => {
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.textContent = name;
+  b.onclick = () => showWinner(name);
+  return b;
+}));
+$('bingo').onclick = () => { $('win').showModal(); showWinner(null); };
+$('other').onclick = () => showWinner(null);
+$('more').onclick = celebrate;
+$('win').onclose = () => { clearInterval(party); $('fx').replaceChildren(); };
+
+/* ---------- Start ---------- */
+for (let i = 0; i < 36; i++) {
+  const l = document.createElement('i');
+  l.style.cssText = `--c:${['#ff3b52', '#ffd25a', '#35e08a', '#4bb8ff'][i % 4]};--d:${(i % 4) * 0.6}s`;
+  $('lights').append(l);
+  const s = document.createElement('i');
+  s.style.cssText = `left:${(i * 37) % 100}%;--t:${12 + (i % 7) * 3}s;--d:-${i % 13}s`;
+  $('sparks').append(s);
+}
+load();
+applySettings();
+buildBoard();
+render();
+if (!hadSave) $('new').click();
+</script>
+</body>
+</html>
